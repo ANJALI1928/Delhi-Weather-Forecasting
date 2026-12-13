@@ -16,9 +16,9 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.11'
-      - run: python -m pip install -r requirements.txt
-      - run: python -m pip install torch --index-url https://download.pytorch.org/whl/cpu
-      - run: python -m pip install coverage ruff
+      - run: python -m pip install -c constraints-ci.txt -r requirements.txt
+      - run: python -m pip install -c constraints-ci.txt torch --index-url https://download.pytorch.org/whl/cpu
+      - run: python -m pip install -c constraints-ci.txt coverage ruff
       - run: ruff check --select E9,F63,F7 weather_pipeline tests
       - run: python -m coverage run --source=weather_pipeline -m unittest discover -s tests -v
       - run: python -m coverage report -m
