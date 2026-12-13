@@ -125,7 +125,7 @@ def arima_fourier_forecast_path(
     history = frame.loc[:origin, target].dropna().astype(float)
 
     def exogenous(index: pd.DatetimeIndex, offset: int = 0) -> np.ndarray:
-        day = index.dayofyear.to_numpy()
+        day = index.day_of_year.to_numpy()
         columns = []
         for harmonic in range(1, fourier_order + 1):
             columns.append(np.sin(2 * np.pi * harmonic * day / 365.25))
@@ -159,7 +159,7 @@ def seasonal_naive(frame: pd.DataFrame, target: str, forecast_date: pd.Timestamp
 
 def climatology(frame: pd.DataFrame, target: str, forecast_date: pd.Timestamp, cutoff: pd.Timestamp, window: int) -> float:
     history = frame.loc[frame.index <= cutoff, target].dropna()
-    circular_distance = np.abs(history.index.dayofyear.to_numpy() - forecast_date.dayofyear)
+    circular_distance = np.abs(history.index.day_of_year.to_numpy() - forecast_date.day_of_year)
     circular_distance = np.minimum(circular_distance, 366 - circular_distance)
     values = history.to_numpy()[circular_distance <= window]
     return float(np.mean(values)) if len(values) else float(history.mean())

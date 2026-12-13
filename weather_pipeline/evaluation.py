@@ -122,8 +122,9 @@ def summarize_predictions(predictions: pd.DataFrame, interval_level: float | Non
     ).reset_index()
     summary["rmse"] = np.sqrt(summary.pop("mse"))
     if {"lower", "upper"}.issubset(predictions.columns):
-        covered = predictions["actual"].between(predictions["lower"], predictions["upper"])
-        enriched = predictions.assign(covered=covered, width=predictions["upper"] - predictions["lower"])
+        valid = predictions.dropna(subset=["actual", "lower", "upper"])
+        covered = valid["actual"].between(valid["lower"], valid["upper"])
+        enriched = valid.assign(covered=covered, width=valid["upper"] - valid["lower"])
         interval = enriched.groupby(group_columns).agg(coverage=("covered", "mean"), mean_interval_width=("width", "mean")).reset_index()
         summary = summary.merge(interval, on=group_columns, how="left")
         summary["nominal_coverage"] = interval_level
@@ -138,11 +139,11 @@ def add_conformal_intervals(predictions: pd.DataFrame, calibration: pd.DataFrame
     result = predictions.copy()
     # Finite-sample split-conformal correction: ceil((n+1)*level)/n, clipped at 1.
     def conformal_radius(values: pd.Series) -> float:
-        clean = values.dropna()
+        clean = values[np.isfinite(values) & (values >= 0)]
         if clean.empty:
             raise ValueError("Calibration residuals contain no finite errors")
-        corrected = min(1.0, np.ceil((len(clean) + 1) * level) / len(clean))
-        return float(clean.quantile(corrected, interpolation="higher"))
+        rank = min(len(clean), int(np.ceil((len(clean) + 1) * level)))
+        return float(np.sort(clean.to_numpy())[rank - 1])
 
     global_quantile = conformal_radius(calibration["absolute_error"])
     radii = calibration.groupby(["model", "horizon"])["absolute_error"].apply(conformal_radius)
@@ -163,7 +164,10 @@ def add_ensemble(
         return predictions
     if weights is None:
         weights = {model: 1.0 for model in chosen_models}
+    if any(not np.isfinite(w) or w < 0 for w in weights.values()):
+        raise ValueError("Ensemble weights must be finite and nonnegative")
     selected = selected.assign(model_weight=selected["model"].map(weights).fillna(0.0))
+    selected = selected.loc[(selected["model_weight"] > 0) & np.isfinite(selected["prediction"])]
     if float(selected["model_weight"].sum()) <= 0:
         raise ValueError("Ensemble weights must contain at least one positive value")
     selected["weighted_prediction"] = selected["prediction"] * selected["model_weight"]

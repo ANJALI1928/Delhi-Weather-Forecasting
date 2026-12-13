@@ -15,7 +15,7 @@ def build_direct_features(
     """Features for target date t using observations available at origin t-horizon."""
     features = pd.DataFrame(index=frame.index)
     target_dates = frame.index
-    day = target_dates.dayofyear.to_numpy()
+    day = target_dates.day_of_year.to_numpy()
     for order in range(1, fourier_order + 1):
         features[f"year_sin_{order}"] = np.sin(2 * np.pi * order * day / 365.25)
         features[f"year_cos_{order}"] = np.cos(2 * np.pi * order * day / 365.25)

@@ -69,7 +69,7 @@ def feature_frame(frame: pd.DataFrame) -> pd.DataFrame:
     result["wind_direction_sin"] = np.sin(radians)
     result["wind_direction_cos"] = np.cos(radians)
     hour = frame.index.hour.to_numpy()
-    day = frame.index.dayofyear.to_numpy()
+    day = frame.index.day_of_year.to_numpy()
     result["hour_sin"] = np.sin(2 * np.pi * hour / 24)
     result["hour_cos"] = np.cos(2 * np.pi * hour / 24)
     result["year_sin"] = np.sin(2 * np.pi * day / 365.25)

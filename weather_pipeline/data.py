@@ -77,7 +77,7 @@ def synthetic_weather(start: str = "2015-01-01", end: str = "2023-12-31", seed: 
     """Create deterministic Delhi-like daily data for smoke tests, never for reported findings."""
     rng = np.random.default_rng(seed)
     dates = pd.date_range(start, end, freq="D")
-    day = dates.dayofyear.to_numpy()
+    day = dates.day_of_year.to_numpy()
     annual = 25 + 10.5 * np.sin(2 * np.pi * (day - 95) / 365.25)
     monsoon = -2.5 * ((dates.month >= 7) & (dates.month <= 9)).astype(float)
     noise = np.zeros(len(dates))
