@@ -1,7 +1,9 @@
 name: Review tests
 on:
   push:
-    branches: ['review/automated-tests']
+    branches: ['main', 'review/automated-tests']
+  pull_request:
+    branches: ['main']
   workflow_dispatch:
 permissions:
   contents: read
